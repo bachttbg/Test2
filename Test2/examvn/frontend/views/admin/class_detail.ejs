@@ -1,0 +1,103 @@
+<% layout("../../layout") %>
+<% locals.activePage = 'classes' %>
+<div class="fc-c mb16">
+  <div><div class="sec-title" style="margin:0">Lớp <%= cls.ClassName %></div><div class="ts t-sl"><%= cls.Grade %> · <%= cls.SchoolYear %></div></div>
+  <div class="mla flex gap8"><a class="btn btn-g btn-sm" href="/classes">← Danh Sách</a></div>
+</div>
+
+<div class="g32">
+  <div>
+    <div class="tabs mb20">
+      <button class="tb-btn on" onclick="switchTab(this,'tab-teachers')">👩‍🏫 Giáo Viên (<%= teachers.length %>)</button>
+      <button class="tb-btn" onclick="switchTab(this,'tab-students')">📚 Học Sinh (<%= students.length %>)</button>
+      <button class="tb-btn" onclick="switchTab(this,'tab-quizzes')">📝 Bài KT (<%= quizzes.length %>)</button>
+    </div>
+
+    <!-- Teachers tab -->
+    <div id="tab-teachers">
+      <div class="card">
+        <div class="ch"><div class="ct">Giáo Viên Phụ Trách</div></div>
+        <% if (teachers.length === 0) { %><div class="empty-txt ts t-sl">Chưa có giáo viên nào phụ trách lớp này.</div>
+        <% } else { %>
+        <% teachers.forEach(t => { %>
+        <div class="student-row">
+          <div class="ua" style="width:32px;height:32px;font-size:13px"><%= t.Avatar||t.FullName[0] %></div>
+          <div style="flex:1"><div class="fw6 ts"><%= t.FullName %></div><div class="txs t-sl"><%= t.Subject||'' %></div></div>
+          <form action="/classes/<%= cls.ClassID %>/remove-teacher/<%= t.UserID %>" method="POST" onsubmit="return confirm('Xóa phân công này?')">
+            <button class="btn btn-d btn-xs" type="submit">✕</button>
+          </form>
+        </div>
+        <% }) %>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Students tab -->
+    <div id="tab-students" style="display:none">
+      <div class="card">
+        <div class="ch"><div class="ct">Danh Sách Học Sinh</div><div class="ts t-sl"><%= students.length %> học sinh</div></div>
+        <% if (students.length === 0) { %><div class="empty-txt ts t-sl">Chưa có học sinh nào trong lớp.</div>
+        <% } else { %>
+        <div class="tw"><table>
+          <thead><tr><th>#</th><th>Họ Tên</th><th>Mã HS</th><th>Email</th></tr></thead>
+          <tbody>
+            <% students.forEach((s,i) => { %>
+            <tr><td class="ts t-sl"><%= i+1 %></td><td class="fw6 ts"><%= s.FullName %></td><td class="ts t-sl"><%= s.StudentCode||'—' %></td><td class="ts t-sl"><%= s.Email||'—' %></td></tr>
+            <% }) %>
+          </tbody>
+        </table></div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Quizzes tab -->
+    <div id="tab-quizzes" style="display:none">
+      <div class="card">
+        <div class="ch"><div class="ct">Bài Kiểm Tra Của Lớp</div></div>
+        <% if (quizzes.length === 0) { %><div class="empty-txt ts t-sl">Chưa có bài kiểm tra nào cho lớp này.</div>
+        <% } else { %>
+        <% quizzes.forEach(q => { %>
+        <div class="student-row">
+          <span style="font-size:22px">📝</span>
+          <div style="flex:1"><div class="fw6 ts"><%= q.Title %></div><div class="txs t-sl"><%= q.Subject %> · <%= q.SubCount %> đã nộp</div></div>
+          <span class="badge <%= q.Status==='published'?'b-gr':q.Status==='closed'?'b-rd':'b-gy' %>"><%= q.Status==='published'?'Đang Mở':q.Status==='closed'?'Đã Đóng':'Nháp' %></span>
+        </div>
+        <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card">
+      <div class="ch"><div class="ct">Thêm Giáo Viên</div></div>
+      <form action="/classes/<%= cls.ClassID %>/assign-teacher" method="POST">
+        <div class="fg"><label class="fl">Chọn Giáo Viên</label>
+          <select class="fc" name="teacherID">
+            <% allTeachers.forEach(t => { %>
+            <option value="<%= t.UserID %>"><%= t.FullName %> (<%= t.Subject||'' %>)</option>
+            <% }) %>
+          </select>
+        </div>
+        <button class="btn btn-p btn-sm" type="submit" style="width:100%;justify-content:center">➕ Phân Công</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Thông Tin Lớp</div></div>
+      <div class="fc-c gap10 mb10 ts"><span>🏫</span><span class="t-sl">Tên Lớp</span><span class="fw6 mla"><%= cls.ClassName %></span></div>
+      <div class="fc-c gap10 mb10 ts"><span>🎓</span><span class="t-sl">Khối</span><span class="fw6 mla"><%= cls.Grade %></span></div>
+      <div class="fc-c gap10 mb10 ts"><span>📅</span><span class="t-sl">Năm Học</span><span class="fw6 mla"><%= cls.SchoolYear %></span></div>
+      <div class="fc-c gap10 mb10 ts"><span>👥</span><span class="t-sl">Tổng HS</span><span class="fw6 mla"><%= students.length %></span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(btn, tabId) {
+  document.querySelectorAll('.tb-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+  document.getElementById(tabId).style.display = '';
+}
+</script>

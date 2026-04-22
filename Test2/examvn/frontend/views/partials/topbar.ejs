@@ -1,0 +1,11 @@
+<header class="topbar">
+  <div class="tb-title"><%= typeof title !== 'undefined' ? title.split(' - ')[0] : '' %></div>
+  <form class="tb-search" action="/exam" method="GET">
+    <span>🔍</span>
+    <input name="search" placeholder="Tìm kiếm đề thi…" value="<%= typeof search !== 'undefined' ? search : '' %>"/>
+  </form>
+  <div style="display:flex;gap:8px;align-items:center">
+    <div style="font-size:12px;color:var(--slate)"><%= user ? user.name : '' %></div>
+    <a href="/auth/logout" class="ib" title="Đăng xuất">🚪</a>
+  </div>
+</header>

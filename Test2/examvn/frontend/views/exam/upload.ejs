@@ -1,0 +1,59 @@
+<% layout("../../layout") %>
+<% locals.activePage = 'upload' %>
+<div class="sec-title">Tải Lên Đề Thi</div>
+<div class="sec-sub">Điền thông tin và đính kèm file. Đề thi sẽ vào hàng đợi duyệt.</div>
+<div class="g32">
+  <div class="card">
+    <div class="ch"><div class="ct">Thông Tin Đề Thi</div></div>
+    <form action="/exam/upload" method="POST" enctype="multipart/form-data">
+      <div class="fg"><label class="fl">Tiêu Đề *</label><input class="fc" name="title" required placeholder="VD: Đề Thi HK1 Toán 12"/></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Môn Học *</label><select class="fc" name="subject">
+          <% ['Toán','Ngữ Văn','Tiếng Anh','Vật Lý','Hóa Học','Sinh Học','Lịch Sử','Địa Lý','GDCD','Tin Học'].forEach(s=>{%><option><%= s %></option><%})%>
+        </select></div>
+        <div class="fg"><label class="fl">Khối</label><select class="fc" name="grade"><option>Khối 10</option><option>Khối 11</option><option selected>Khối 12</option></select></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Loại Đề</label><select class="fc" name="examType"><option>Giữa Kỳ</option><option>Cuối Kỳ</option><option>Thi Thử QG</option><option>Luyện Tập</option></select></div>
+        <div class="fg"><label class="fl">Độ Khó</label><select class="fc" name="difficulty"><option>Dễ</option><option selected>Trung Bình</option><option>Khó</option><option>Hỗn Hợp</option></select></div>
+      </div>
+      <div class="fg"><label class="fl">Mô Tả</label><textarea class="fc" name="description" placeholder="Nội dung, phạm vi, thời gian làm bài…"></textarea></div>
+      <div class="divider"></div>
+      <div class="ch mb12"><div class="ct">Đính Kèm File</div></div>
+      <div class="upload-z" onclick="document.getElementById('fInput').click()" id="dropzone">
+        <div style="font-size:40px;margin-bottom:8px;opacity:.6">📁</div>
+        <div style="font-size:14px;font-weight:600;margin-bottom:4px">Kéo thả hoặc click để chọn file</div>
+        <div class="ts t-sl">PDF, DOCX, PPTX, XLSX — Tối đa 50MB</div>
+      </div>
+      <input type="file" id="fInput" name="examFiles" multiple accept=".pdf,.docx,.pptx,.xlsx,.png,.jpg" style="display:none" onchange="showFiles(this)"/>
+      <div id="filePreview" style="margin-top:10px"></div>
+      <div class="divider"></div>
+      <div class="flex gap8" style="justify-content:flex-end">
+        <a class="btn btn-g" href="/exam">Hủy</a>
+        <button class="btn btn-p" type="submit">📤 Nộp Duyệt</button>
+      </div>
+    </form>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card"><div class="ch"><div class="ct">Quy Trình Duyệt</div></div>
+      <% ['1. Tải Lên','2. Nộp Duyệt','3. Admin Xem Xét','4. Xuất Bản'].forEach((s,i)=>{ %>
+      <div class="fc-c gap10 mb10 ts"><div style="width:24px;height:24px;border-radius:50%;background:<%= i===0?'var(--gold-dim)':'var(--navy)' %>;border:2px solid <%= i===0?'var(--gold)':'var(--border)' %>;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:<%= i===0?'var(--navy)':'var(--slate)' %>"><%= i+1 %></div><span><%= s %></span></div>
+      <%})%>
+    </div>
+    <div class="card"><div class="ch"><div class="ct">Lưu Ý</div></div>
+      <% ['Đánh số câu hỏi rõ ràng','Kèm đáp án nếu có','Kiểm tra lỗi chính tả trước khi nộp','Ghi rõ thời gian làm bài'].forEach(g=>{ %>
+      <div class="fc-c gap8 ts mb8" style="align-items:flex-start"><span class="dot dot-gd" style="margin-top:4px;flex-shrink:0"></span><%= g %></div>
+      <%})%>
+    </div>
+  </div>
+</div>
+<script>
+function showFiles(input){
+  const p=document.getElementById('filePreview');
+  p.innerHTML=Array.from(input.files).map(f=>`<div class="fc-c gap8" style="padding:7px 0;border-bottom:1px solid rgba(42,63,111,.4)"><span>📄</span><div style="flex:1"><div class="ts fw6">${f.name}</div><div class="txs t-sl">${(f.size/1048576).toFixed(1)} MB</div></div></div>`).join('');
+}
+const dz=document.getElementById('dropzone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');document.getElementById('fInput').files=e.dataTransfer.files;showFiles(document.getElementById('fInput'))});
+</script>

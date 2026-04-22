@@ -1,0 +1,64 @@
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="emb">
+      <div class="emb-ico">🎓</div>
+      <div><h1>ExamVN<br>Portal</h1><div class="sub">Bộ GD&ĐT · VN</div></div>
+    </div>
+  </div>
+  <div class="sb-user">
+    <div class="ua"><%= user ? (user.avatar || user.name[0]) : '?' %></div>
+    <div style="flex:1;min-width:0">
+      <div class="ui-name"><%= user ? user.name : '' %></div>
+      <div class="ui-role">
+        <% if(user){ %>
+          <%= user.role==='admin'?'Quản Trị Viên':user.role==='teacher'?'Giáo Viên · '+(user.subject||''):'Học Sinh · '+(user.className||'') %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <% if (user && user.role === 'admin') { %>
+    <div class="nav-lbl">Tổng Quan</div>
+    <a class="nav-it <%= locals.activePage==='dashboard'?'on':'' %>" href="/dashboard"><span class="ico">📊</span>Dashboard</a>
+    <a class="nav-it <%= locals.activePage==='exam'?'on':'' %>" href="/exam"><span class="ico">📋</span>Thư Viện Đề Thi</a>
+    <a class="nav-it <%= locals.activePage==='quiz'?'on':'' %>" href="/quiz"><span class="ico">📝</span>Bài Kiểm Tra</a>
+    <div class="nav-lbl">Quản Lý</div>
+    <a class="nav-it <%= locals.activePage==='review'?'on':'' %>" href="/exam?status=Pending+Review"><span class="ico">✅</span>Duyệt Đề Thi</a>
+    <a class="nav-it <%= locals.activePage==='users'?'on':'' %>" href="/users"><span class="ico">👥</span>Người Dùng</a>
+    <a class="nav-it <%= locals.activePage==='classes'?'on':'' %>" href="/classes"><span class="ico">🏫</span>Lớp Học</a>
+    <a class="nav-it <%= locals.activePage==='analytics'?'on':'' %>" href="/analytics"><span class="ico">📈</span>Thống Kê</a>
+
+    <% } else if (user && user.role === 'teacher') { %>
+    <div class="nav-lbl">Cổng Giáo Viên</div>
+    <a class="nav-it <%= locals.activePage==='dashboard'?'on':'' %>" href="/dashboard"><span class="ico">📊</span>Dashboard</a>
+    <a class="nav-it <%= locals.activePage==='exam'?'on':'' %>" href="/exam"><span class="ico">📋</span>Đề Thi Của Tôi</a>
+    <a class="nav-it <%= locals.activePage==='upload'?'on':'' %>" href="/exam/upload"><span class="ico">⬆️</span>Tải Lên Đề Thi</a>
+    <div class="nav-lbl">Kiểm Tra</div>
+    <a class="nav-it <%= locals.activePage==='quiz'?'on':'' %>" href="/quiz"><span class="ico">📝</span>Bài Kiểm Tra</a>
+    <a class="nav-it <%= locals.activePage==='quiz_create'?'on':'' %>" href="/quiz/create"><span class="ico">➕</span>Tạo Bài Kiểm Tra</a>
+    <a class="nav-it <%= locals.activePage==='analytics'?'on':'' %>" href="/analytics"><span class="ico">📈</span>Thống Kê</a>
+    <% if (user.assignedClasses && user.assignedClasses.length > 0) { %>
+    <div class="nav-lbl">Lớp Phụ Trách</div>
+    <% user.assignedClasses.forEach(c => { %>
+    <div class="nav-it" style="cursor:default;opacity:.7">
+      <span class="ico">🏫</span><%= c.ClassName %>
+      <span style="margin-left:auto;font-size:10px;color:var(--slate)"><%= c.StudentCount %> HS</span>
+    </div>
+    <% }) %>
+    <% } %>
+
+    <% } else if (user && user.role === 'student') { %>
+    <div class="nav-lbl">Cổng Học Sinh</div>
+    <a class="nav-it <%= locals.activePage==='dashboard'?'on':'' %>" href="/dashboard"><span class="ico">📊</span>Dashboard</a>
+    <a class="nav-it <%= locals.activePage==='exam'?'on':'' %>" href="/exam"><span class="ico">🔍</span>Kho Đề Thi</a>
+    <a class="nav-it <%= locals.activePage==='quiz'?'on':'' %>" href="/quiz"><span class="ico">📝</span>Bài Kiểm Tra</a>
+    <% if (user.className) { %>
+    <div class="nav-lbl">Lớp Của Tôi</div>
+    <div class="nav-it" style="cursor:default;opacity:.7"><span class="ico">🏫</span><%= user.className %></div>
+    <% } %>
+    <% } %>
+  </nav>
+  <div class="sb-foot">
+    <a href="/auth/logout" class="logout">🚪 <span>Đăng Xuất</span></a>
+  </div>
+</aside>

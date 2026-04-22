@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Đăng Nhập - ExamVN</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/css/main.css"/>
+<style>
+body{margin:0;background:var(--navy)}
+.lp{min-height:100vh;display:flex}
+.ll{flex:1;display:flex;align-items:center;justify-content:center;padding:40px;background:linear-gradient(135deg,var(--navy-mid),var(--navy));border-right:1px solid var(--border);position:relative;overflow:hidden}
+.ll-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.03) 1px,transparent 1px);background-size:40px 40px}
+.lr{flex:1;display:flex;align-items:center;justify-content:center;padding:40px}
+.lb{width:100%;max-width:400px}
+.hero{position:relative;z-index:1;max-width:440px;text-align:center}
+.hero h2{font-family:var(--font-d);font-size:32px;font-weight:900;line-height:1.2;margin-bottom:12px;color:var(--cream)}
+.hero h2 span{color:var(--gold-lt)}
+.feat{display:flex;flex-direction:column;gap:10px;text-align:left;margin-top:20px}
+.feat-it{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--cream)}
+.fdot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0}
+.logo-box{text-align:center;margin-bottom:28px}
+.l-emb{width:64px;height:64px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:12px;box-shadow:0 8px 24px rgba(201,168,76,.3)}
+.acc-table{background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.15);border-radius:6px;padding:12px 14px;font-size:12px;color:var(--slate);margin-top:16px}
+.acc-table b{color:var(--gold-lt)}
+.acc-table div{margin:3px 0}
+@media(max-width:768px){.ll{display:none}}
+</style>
+</head>
+<body>
+<div class="lp">
+  <div class="ll">
+    <div class="ll-bg"></div>
+    <div class="hero">
+      <h2>Hệ Thống Quản Lý<br><span>Đề Thi & Kiểm Tra</span><br>THPT Quốc Gia</h2>
+      <p style="font-size:14px;color:var(--slate);margin-top:10px;line-height:1.7">Nền tảng số toàn diện kết nối giáo viên và học sinh trong quản lý, phân phối và đánh giá chất lượng học tập.</p>
+      <div class="feat">
+        <div class="feat-it"><div class="fdot"></div>Đăng nhập theo vai trò: Quản Trị / Giáo Viên / Học Sinh</div>
+        <div class="feat-it"><div class="fdot"></div>Tạo bài kiểm tra trực tuyến, phân lớp theo phân công</div>
+        <div class="feat-it"><div class="fdot"></div>Học sinh làm bài & xem kết quả ngay sau khi nộp</div>
+        <div class="feat-it"><div class="fdot"></div>Quản lý đề thi đa định dạng với quy trình duyệt</div>
+        <div class="feat-it"><div class="fdot"></div>Thống kê điểm số, báo cáo chất lượng lớp học</div>
+      </div>
+    </div>
+  </div>
+  <div class="lr">
+    <div class="lb">
+      <div class="logo-box">
+        <div class="l-emb">🎓</div>
+        <h1 style="font-family:var(--font-d);font-size:20px;font-weight:700;color:var(--cream);margin-bottom:4px">ExamVN Portal</h1>
+        <p style="font-size:11px;color:var(--slate);text-transform:uppercase;letter-spacing:.1em">Bộ Giáo Dục & Đào Tạo</p>
+      </div>
+
+      <% if (flash && flash.error && flash.error.length > 0) { %>
+      <div class="alert alert-er" style="margin-bottom:14px"><span>❌</span> <%= flash.error[0] %></div>
+      <% } %>
+      <% if (flash && flash.success && flash.success.length > 0) { %>
+      <div class="alert alert-ok" style="margin-bottom:14px"><span>✅</span> <%= flash.success[0] %></div>
+      <% } %>
+
+      <form action="/auth/login" method="POST">
+        <div class="fg">
+          <label class="fl">Tên Đăng Nhập</label>
+          <input class="fc" type="text" name="username" placeholder="VD: admin, gv_toan, hs_khoa…" required autofocus/>
+        </div>
+        <div class="fg">
+          <label class="fl">Mật Khẩu</label>
+          <input class="fc" type="password" name="password" placeholder="••••••••" required/>
+        </div>
+        <button class="btn btn-p" type="submit" style="width:100%;justify-content:center;padding:12px;font-size:14px">
+          Đăng Nhập →
+        </button>
+      </form>
+
+      <div class="acc-table">
+        <div style="font-weight:600;color:var(--gold-lt);margin-bottom:6px">📋 Tài khoản demo — Password: <b>Password@123</b></div>
+        <div>🛡️ <b>admin</b> · <b>admin2</b> → Quản Trị Viên</div>
+        <div>👩‍🏫 <b>gv_toan</b> (Toán · 12A1, 12A2, 11A1)</div>
+        <div>👩‍🏫 <b>gv_anh</b> (Tiếng Anh · 12A1, 12A2, 10A1)</div>
+        <div>👩‍🏫 <b>gv_ly</b> (Vật Lý · 11A1, 11A2, 12A2)</div>
+        <div>📚 <b>hs_khoa</b> · <b>hs_lanh</b> → Lớp 12A1</div>
+        <div>📚 <b>hs_hoa</b> → Lớp 11A1 &nbsp;|&nbsp; <b>hs_an</b> → Lớp 10A1</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<% layout("layout") %>
+<% locals.activePage = 'analytics' %>
+
+<div class="sec-title">Thống Kê & Báo Cáo</div>
+<div class="sec-sub">Tổng quan hoạt động học tập và kiểm tra</div>
+
+<div class="sg">
+  <div class="sc gd"><div class="sv"><%= totals.totalExams||0 %></div><div class="sl">Tổng Đề Thi</div><div class="si">📋</div></div>
+  <div class="sc bl"><div class="sv"><%= totals.totalDownloads||0 %></div><div class="sl">Lượt Tải</div><div class="si">⬇️</div></div>
+  <div class="sc gr"><div class="sv"><%= totals.totalSubs||0 %></div><div class="sl">Bài Nộp</div><div class="si">📝</div></div>
+  <div class="sc rd"><div class="sv"><%= totals.pubQuizzes||0 %></div><div class="sl">KT Đang Mở</div><div class="si">🎯</div></div>
+</div>
+
+<div class="g2">
+  <div class="card">
+    <div class="ch"><div class="ct">Đề Thi Theo Môn Học</div></div>
+    <% if (!subjectStats || subjectStats.length === 0) { %>
+    <div class="empty-txt ts t-sl">Chưa có dữ liệu</div>
+    <% } else {
+      const maxDl = Math.max(...subjectStats.map(s=>s.TotalDownloads||0), 1);
+    %>
+    <% subjectStats.forEach(s => { %>
+    <div style="margin-bottom:12px">
+      <div class="fc-c mb4">
+        <span class="ts"><%= s.Subject %> (<%= s.ExamCount %> đề)</span>
+        <span class="ts t-gd fw6 mla"><%= s.TotalDownloads||0 %> lượt tải</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:<%= Math.round((s.TotalDownloads||0)/maxDl*100) %>%"></div>
+      </div>
+    </div>
+    <% }) %>
+    <% } %>
+  </div>
+
+  <% if (user.role === 'admin' && classStats && classStats.length > 0) { %>
+  <div class="card">
+    <div class="ch"><div class="ct">Hoạt Động Theo Lớp</div></div>
+    <div class="tw"><table>
+      <thead><tr><th>Lớp</th><th>HS</th><th>Bài KT</th><th>Lượt Nộp</th></tr></thead>
+      <tbody>
+        <% classStats.forEach(c => { %>
+        <tr>
+          <td><span class="badge b-bl"><%= c.ClassName %></span></td>
+          <td class="ts"><%= c.StudentCount %></td>
+          <td class="ts"><%= c.QuizCount %></td>
+          <td class="ts fw6"><%= c.SubCount %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+  </div>
+  <% } else { %>
+  <div class="card">
+    <div class="ch"><div class="ct">Tổng Quan</div></div>
+    <% [
+      ['📋','Đề thi của tôi', totals.totalExams||0],
+      ['✅','Đã được duyệt', totals.approved||0],
+      ['⬇️','Tổng lượt tải', totals.totalDownloads||0],
+      ['📝','Tổng bài nộp', totals.totalSubs||0],
+    ].forEach(item => { %>
+    <div class="fc-c gap12 mb12 ts">
+      <span style="font-size:20px"><%= item[0] %></span>
+      <span class="t-sl"><%= item[1] %></span>
+      <span class="fw6 mla" style="font-family:var(--font-d);font-size:20px;color:var(--gold-lt)"><%= item[2] %></span>
+    </div>
+    <% }) %>
+  </div>
+  <% } %>
+</div>

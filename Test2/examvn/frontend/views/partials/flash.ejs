@@ -1,0 +1,10 @@
+<% if (flash && flash.success && flash.success.length > 0) { %>
+  <% flash.success.forEach(msg => { %>
+  <div class="alert alert-ok"><span>✅</span> <%= msg %> <button onclick="this.parentElement.remove()">×</button></div>
+  <% }) %>
+<% } %>
+<% if (flash && flash.error && flash.error.length > 0) { %>
+  <% flash.error.forEach(msg => { %>
+  <div class="alert alert-er"><span>❌</span> <%= msg %> <button onclick="this.parentElement.remove()">×</button></div>
+  <% }) %>
+<% } %>

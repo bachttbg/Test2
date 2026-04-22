@@ -1,0 +1,50 @@
+<% layout("../../layout") %>
+<% locals.activePage = 'users' %>
+<div class="fc-c mb16"><div class="sec-title" style="margin:0">Thêm Người Dùng Mới</div><a class="btn btn-g btn-sm mla" href="/users">← Quay Lại</a></div>
+<div style="max-width:600px">
+<div class="card">
+  <form action="/users/create" method="POST">
+    <div class="fr">
+      <div class="fg"><label class="fl">Họ Tên *</label><input class="fc" name="fullName" required placeholder="Nguyễn Văn A"/></div>
+      <div class="fg"><label class="fl">Username *</label><input class="fc" name="username" required placeholder="nguyenvana"/></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Email</label><input class="fc" name="email" type="email" placeholder="user@school.edu.vn"/></div>
+      <div class="fg"><label class="fl">Mật Khẩu *</label><input class="fc" name="password" type="password" value="Password@123" required/></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Vai Trò *</label>
+        <select class="fc" name="role" id="roleSelect" onchange="toggleExtra()">
+          <option value="student">Học Sinh</option>
+          <option value="teacher">Giáo Viên</option>
+          <option value="admin">Quản Trị</option>
+        </select>
+      </div>
+      <div class="fg" id="extraField">
+        <label class="fl">Lớp Học</label>
+        <select class="fc" name="classID">
+          <option value="">-- Chọn Lớp --</option>
+          <% classes.forEach(c => { %><option value="<%= c.ClassID %>"><%= c.ClassName %> (<%= c.Grade %>)</option><% }) %>
+        </select>
+      </div>
+    </div>
+    <div class="fg" id="subjectField" style="display:none">
+      <label class="fl">Môn Dạy</label>
+      <select class="fc" name="subject">
+        <% ['Toán','Ngữ Văn','Tiếng Anh','Vật Lý','Hóa Học','Sinh Học','Lịch Sử','Địa Lý','GDCD','Tin Học'].forEach(s=>{%><option><%= s %></option><%})%>
+      </select>
+    </div>
+    <div style="display:flex;gap:9px;justify-content:flex-end">
+      <a class="btn btn-g" href="/users">Hủy</a>
+      <button class="btn btn-p" type="submit">➕ Tạo Tài Khoản</button>
+    </div>
+  </form>
+</div>
+</div>
+<script>
+function toggleExtra(){
+  const r=document.getElementById('roleSelect').value;
+  document.getElementById('extraField').style.display=r==='student'?'':'none';
+  document.getElementById('subjectField').style.display=r==='teacher'?'':'none';
+}
+</script>

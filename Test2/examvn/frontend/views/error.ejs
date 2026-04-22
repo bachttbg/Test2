@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"/><title>Lỗi - ExamVN</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/css/main.css"/>
+<style>body{margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--navy)}</style>
+</head><body>
+<div style="text-align:center;padding:40px">
+  <div style="font-size:72px;margin-bottom:16px"><%= code===404?'🔍':code===403?'🔒':'⚠️' %></div>
+  <div style="font-family:var(--font-d);font-size:28px;font-weight:700;margin-bottom:8px;color:var(--cream)"><%= title %></div>
+  <p style="color:var(--slate);font-size:14px;margin-bottom:24px"><%= message %></p>
+  <a href="/dashboard" class="btn btn-p">← Về Dashboard</a>
+</div>
+</body></html>

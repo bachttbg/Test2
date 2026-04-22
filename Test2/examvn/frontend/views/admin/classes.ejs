@@ -1,0 +1,43 @@
+<% layout("../../layout") %>
+<% locals.activePage = 'classes' %>
+<div class="fc-c mb16">
+  <div class="sec-title" style="margin:0">Quản Lý Lớp Học</div>
+  <button class="btn btn-p btn-sm mla" onclick="document.getElementById('addClassModal').style.display='flex'">➕ Tạo Lớp Mới</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">
+  <% if (classes.length === 0) { %><div class="empty" style="grid-column:1/-1"><div class="empty-ico">🏫</div><div class="empty-txt">Chưa có lớp học nào</div></div><% } %>
+  <% classes.forEach(c => { %>
+  <div class="card">
+    <div class="ch"><h3 style="font-family:var(--font-d);font-size:18px"><%= c.ClassName %></h3><span class="badge b-bl"><%= c.Grade %></span></div>
+    <div class="ts t-sl mb12"><%= c.SchoolYear %></div>
+    <div class="fc-c gap12 mb12">
+      <div style="text-align:center;flex:1"><div style="font-family:var(--font-d);font-size:22px;color:var(--gold-lt)"><%= c.TeacherCount %></div><div class="txs t-sl">Giáo Viên</div></div>
+      <div style="width:1px;height:30px;background:var(--border)"></div>
+      <div style="text-align:center;flex:1"><div style="font-family:var(--font-d);font-size:22px;color:#64b5f6"><%= c.StudentCount %></div><div class="txs t-sl">Học Sinh</div></div>
+    </div>
+    <% if (c.TeacherNames) { %><div class="txs t-sl mb10">👩‍🏫 <%= c.TeacherNames %></div><% } %>
+    <div class="divider"></div>
+    <a class="btn btn-o btn-sm" href="/classes/<%= c.ClassID %>">👁 Chi Tiết</a>
+  </div>
+  <% }) %>
+</div>
+
+<!-- Add Class Modal -->
+<div id="addClassModal" style="display:none;position:fixed;inset:0;background:rgba(10,22,40,.85);z-index:200;align-items:center;justify-content:center;padding:16px">
+  <div class="modal m-sm">
+    <div class="mh"><div class="mt">Tạo Lớp Mới</div><button class="mc" onclick="this.closest('[id]').style.display='none'">✕</button></div>
+    <div class="mb">
+      <form action="/classes/create" method="POST">
+        <div class="fr">
+          <div class="fg"><label class="fl">Tên Lớp *</label><input class="fc" name="className" placeholder="VD: 12A1" required/></div>
+          <div class="fg"><label class="fl">Khối</label><select class="fc" name="grade"><option>Khối 10</option><option>Khối 11</option><option selected>Khối 12</option></select></div>
+        </div>
+        <div class="fg"><label class="fl">Năm Học</label><input class="fc" name="schoolYear" value="2024-2025"/></div>
+        <div style="display:flex;gap:9px;justify-content:flex-end">
+          <button type="button" class="btn btn-g" onclick="this.closest('[id]').style.display='none'">Hủy</button>
+          <button type="submit" class="btn btn-p">➕ Tạo Lớp</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,75 @@
+<% layout("../../layout") %>
+<% locals.activePage = 'quiz' %>
+<%
+  const pct = sub.TotalQ > 0 ? Math.round(sub.Score / sub.TotalQ * 100) : 0;
+  const grade = pct>=90?'Xuất Sắc':pct>=80?'Giỏi':pct>=65?'Khá':pct>=50?'Trung Bình':'Yếu';
+  const grColor = pct>=80?'#4caf80':pct>=65?'var(--gold-lt)':pct>=50?'#64b5f6':'#e57373';
+%>
+<div style="max-width:760px;margin:0 auto">
+  <div class="card" style="text-align:center;margin-bottom:20px">
+    <div style="font-size:48px;margin-bottom:10px"><%= pct >= 80 ? '🎉' : pct >= 50 ? '📊' : '📝' %></div>
+    <div style="font-family:var(--font-d);font-size:22px;font-weight:700;margin-bottom:5px">
+      <%= user.role === 'student' ? 'Kết Quả Bài Làm' : 'Chi Tiết Bài Nộp' %>
+    </div>
+    <div class="ts t-sl"><%= sub.Title %> · <%= sub.TeacherName %></div>
+  </div>
+
+  <div class="card" style="text-align:center;margin-bottom:20px">
+    <div style="width:120px;height:120px;border-radius:50%;border:4px solid <%= grColor %>;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 14px;background:rgba(255,255,255,.03)">
+      <div style="font-family:var(--font-d);font-size:36px;font-weight:900;color:<%= grColor %>"><%= sub.Score %></div>
+      <div class="txs t-sl">/<%= sub.TotalQ %> câu</div>
+    </div>
+    <div style="font-size:22px;font-weight:700;color:<%= grColor %>;margin-bottom:5px"><%= grade %></div>
+    <div class="ts t-sl"><%= pct %>% chính xác</div>
+    <div class="ts t-sl" style="margin-top:5px">
+      Nộp lúc: <%= new Date(sub.SubmittedAt).toLocaleString('vi-VN') %>
+      <% if (sub.IsAutoSubmit) { %><span class="badge b-rd" style="margin-left:6px">Tự Động Nộp</span><% } %>
+    </div>
+    <% if (user.role !== 'student') { %>
+    <div class="ts" style="margin-top:8px">Học sinh: <b><%= sub.StudentName || user.name %></b></div>
+    <% } %>
+  </div>
+
+  <div class="card mb16">
+    <div class="ch"><div class="ct">Chi Tiết Từng Câu</div>
+      <div class="flex gap8">
+        <span class="chip"><span class="dot dot-gr"></span> Đúng: <%= sub.Score %></span>
+        <span class="chip"><span class="dot dot-rd"></span> Sai: <%= sub.TotalQ - sub.Score %></span>
+      </div>
+    </div>
+    <% details.forEach((d, i) => { %>
+    <div class="q-card" style="margin-bottom:12px">
+      <div class="fc-c gap8 mb8">
+        <div class="q-num">CÂU <%= d.QuestionOrder %></div>
+        <span class="badge <%= d.IsCorrect ? 'b-gr' : 'b-rd' %>"><%= d.IsCorrect ? '✓ Đúng' : '✗ Sai' %></span>
+      </div>
+      <div class="q-text" style="font-size:13px"><%= d.QuestionText %></div>
+      <div class="q-opts" style="gap:6px">
+        <% [d.OptionA, d.OptionB, d.OptionC, d.OptionD].forEach((opt, j) => {
+          let cls = '';
+          if (j === d.CorrectOption) cls = 'correct';
+          else if (!d.IsCorrect && j === d.SelectedOption) cls = 'wrong';
+        %>
+        <div class="q-opt <%= cls %>" style="cursor:default">
+          <div class="opt-letter"><%= ['A','B','C','D'][j] %></div>
+          <span style="flex:1;font-size:12px"><%= opt %></span>
+          <% if (j === d.CorrectOption) { %><span class="txs t-gr fw6">✓ Đúng</span><% } %>
+          <% if (!d.IsCorrect && j === d.SelectedOption) { %><span class="txs t-rd">← Bạn chọn</span><% } %>
+          <% if (d.SelectedOption === null && j === d.CorrectOption) { %><span class="txs t-sl">(Bỏ qua)</span><% } %>
+        </div>
+        <% }) %>
+      </div>
+      <% if (d.Explanation) { %>
+      <div style="margin-top:8px;padding:8px 12px;background:rgba(201,168,76,.06);border-left:3px solid var(--gold);font-size:12px;color:var(--slate)">
+        💡 <b>Giải thích:</b> <%= d.Explanation %>
+      </div>
+      <% } %>
+    </div>
+    <% }) %>
+  </div>
+
+  <div class="flex gap8" style="justify-content:center;margin-bottom:20px">
+    <a class="btn btn-o" href="/quiz">← Về Danh Sách</a>
+    <a class="btn btn-o" href="/dashboard">📊 Dashboard</a>
+  </div>
+</div>

@@ -1,0 +1,246 @@
+<% layout("../../layout") %>
+<% locals.activePage = quiz ? 'quiz' : 'quiz_create' %>
+<div class="fc-c mb16">
+  <div class="sec-title" style="margin:0"><%= quiz ? 'Sửa Bài Kiểm Tra' : 'Tạo Bài Kiểm Tra Mới' %></div>
+  <a class="btn btn-g btn-sm mla" href="/quiz">← Quay Lại</a>
+</div>
+
+<form action="/quiz/save" method="POST" id="quizForm">
+  <% if (quiz) { %><input type="hidden" name="quizID" value="<%= quiz.QuizID %>"/><% } %>
+  <input type="hidden" name="questions" id="questionsJSON" value="<%= quiz ? JSON.stringify(questions.map(q=>({text:q.QuestionText,options:[q.OptionA,q.OptionB,q.OptionC,q.OptionD],correct:q.CorrectOption,explanation:q.Explanation||''}))) : '[]' %>"/>
+
+  <div class="g32">
+    <!-- LEFT: Form -->
+    <div>
+      <!-- Basic Info -->
+      <div class="card mb16">
+        <div class="ch"><div class="ct">Thông Tin Bài Kiểm Tra</div></div>
+        <div class="fg"><label class="fl">Tiêu Đề *</label>
+          <input class="fc" name="title" required placeholder="VD: Kiểm Tra 15 Phút Toán 12A1" value="<%= quiz ? quiz.Title : '' %>"/>
+        </div>
+        <div class="fr">
+          <div class="fg"><label class="fl">Môn Học *</label>
+            <select class="fc" name="subject">
+              <% ['Toán','Ngữ Văn','Tiếng Anh','Vật Lý','Hóa Học','Sinh Học','Lịch Sử','Địa Lý','GDCD','Tin Học'].forEach(s => { %>
+              <option <%= quiz && quiz.Subject===s?'selected':'' %>><%= s %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="fg"><label class="fl">Thời Gian (phút)</label>
+            <input class="fc" name="timeLimit" type="number" min="1" max="180" value="<%= quiz ? quiz.TimeLimit : 30 %>"/>
+          </div>
+        </div>
+        <div class="fg"><label class="fl">Hạn Nộp Bài (tùy chọn)</label>
+          <input class="fc" name="deadline" type="datetime-local" value="<%= quiz && quiz.Deadline ? new Date(quiz.Deadline).toISOString().slice(0,16) : '' %>"/>
+        </div>
+        <div class="fg"><label class="fl">Mô Tả</label>
+          <textarea class="fc" name="description" placeholder="Phạm vi kiểm tra, ghi chú cho học sinh…"><%= quiz ? quiz.Description||'' : '' %></textarea>
+        </div>
+      </div>
+
+      <!-- Target Classes -->
+      <div class="card mb16">
+        <div class="ch">
+          <div><div class="ct">Chọn Lớp Áp Dụng</div><div class="cs">Chỉ hiển thị lớp bạn được phân công</div></div>
+        </div>
+        <% if (assignedClasses.length === 0) { %>
+        <div style="padding:16px;background:rgba(192,57,43,.08);border:1px solid rgba(192,57,43,.2);border-radius:6px;font-size:13px;color:#ef9a9a">
+          ⚠️ Bạn chưa được phân công lớp nào. Liên hệ Quản Trị Viên để được phân công.
+        </div>
+        <% } else { %>
+        <div class="flex gap8" style="flex-wrap:wrap" id="classChips">
+          <% assignedClasses.forEach(c => { %>
+          <label class="class-chip <%= c.IsSelected ? 'on' : '' %>" style="cursor:pointer">
+            <input type="checkbox" name="targetClasses" value="<%= c.ClassID %>" <%= c.IsSelected ? 'checked' : '' %> style="display:none" onchange="updateClassChip(this)"/>
+            🏫 <%= c.ClassName %> <span class="txs">(<%= c.StudentCount %> HS)</span>
+          </label>
+          <% }) %>
+        </div>
+        <div class="txs t-sl" style="margin-top:8px" id="classInfo">Chưa chọn lớp nào</div>
+        <% } %>
+      </div>
+
+      <!-- Questions -->
+      <div class="card">
+        <div class="ch">
+          <div><div class="ct">Danh Sách Câu Hỏi</div><div class="cs" id="qCount">0 câu hỏi</div></div>
+          <button type="button" class="btn btn-o btn-sm" onclick="openAddQuestion()">➕ Thêm Câu Hỏi</button>
+        </div>
+        <div id="questionsList"></div>
+        <div class="q-add-btn" onclick="openAddQuestion()" id="emptyQHint">
+          <div style="font-size:32px;margin-bottom:8px">📝</div>Nhấn để thêm câu hỏi đầu tiên
+        </div>
+        <div class="divider"></div>
+        <div class="flex gap8" style="justify-content:flex-end">
+          <a class="btn btn-g" href="/quiz">Hủy</a>
+          <button type="submit" name="action" value="draft" class="btn btn-o">💾 Lưu Nháp</button>
+          <button type="submit" name="action" value="publish" class="btn btn-p">🚀 Xuất Bản</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Summary -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <div class="ch"><div class="ct">Tóm Tắt</div></div>
+        <div class="fc-c gap10 mb10 ts"><span>📝</span><span class="t-sl">Câu hỏi</span><span class="fw6 mla" id="sumQ">0 câu</span></div>
+        <div class="fc-c gap10 mb10 ts"><span>⏱</span><span class="t-sl">Thời gian</span><span class="fw6 mla" id="sumTime"><%= quiz ? quiz.TimeLimit : 30 %> phút</span></div>
+        <div class="fc-c gap10 mb10 ts"><span>🏫</span><span class="t-sl">Lớp áp dụng</span><span class="fw6 mla" id="sumClass">0 lớp</span></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Hướng Dẫn</div></div>
+        <% ['Mỗi câu có 4 lựa chọn (A,B,C,D)','Chọn đúng 1 đáp án đúng cho mỗi câu','Chọn lớp trước khi xuất bản','Học sinh chỉ làm được 1 lần','Kết quả hiển thị ngay sau khi nộp'].forEach(g => { %>
+        <div class="fc-c gap8 ts mb8" style="align-items:flex-start"><span class="dot dot-gd" style="margin-top:4px;flex-shrink:0"></span><%= g %></div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</form>
+
+<!-- Question Modal -->
+<div id="qModal" style="display:none;position:fixed;inset:0;background:rgba(10,22,40,.85);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:16px">
+  <div class="modal m-md" style="max-height:90vh;overflow-y:auto">
+    <div class="mh">
+      <div class="mt" id="qModalTitle">Thêm Câu Hỏi</div>
+      <button class="mc" type="button" onclick="closeQModal()">✕</button>
+    </div>
+    <div class="mb">
+      <div class="fg"><label class="fl">Nội Dung Câu Hỏi *</label>
+        <textarea class="fc" id="q_text" rows="3" placeholder="Nhập nội dung câu hỏi…"></textarea>
+      </div>
+      <div class="ts fw6 mb8 t-sl" style="text-transform:uppercase;letter-spacing:.08em">Bốn Đáp Án (chọn 1 đáp án đúng):</div>
+      <% ['A','B','C','D'].forEach((l,i) => { %>
+      <div class="fg" style="display:flex;align-items:flex-start;gap:10px">
+        <label style="display:flex;align-items:center;gap:6px;padding-top:9px;flex-shrink:0;cursor:pointer">
+          <input type="radio" name="qcorrect" value="<%= i %>" <%= i===0?'checked':'' %> style="accent-color:var(--gold)"/>
+          <span class="ts fw6"><%= l %></span>
+        </label>
+        <input class="fc" id="q_opt<%= i %>" placeholder="Nhập đáp án <%= l %>…" style="flex:1"/>
+      </div>
+      <% }) %>
+      <div class="fg"><label class="fl">Giải Thích (tùy chọn)</label>
+        <input class="fc" id="q_explain" placeholder="Giải thích tại sao đáp án này đúng…"/>
+      </div>
+      <div style="display:flex;gap:9px;justify-content:flex-end;margin-top:14px">
+        <button class="btn btn-g" type="button" onclick="closeQModal()">Hủy</button>
+        <button class="btn btn-p" type="button" onclick="saveQuestion()">💾 Lưu Câu Hỏi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUBJECTS_EMOJI = {Toán:'📐','Ngữ Văn':'📖','Tiếng Anh':'🌐','Vật Lý':'⚛️','Hóa Học':'🧪','Sinh Học':'🧬','Lịch Sử':'🏛️','Địa Lý':'🗺️',GDCD:'⚖️','Tin Học':'💻'};
+
+// --- State ---
+let questions = [];
+try { questions = JSON.parse(document.getElementById('questionsJSON').value || '[]'); } catch(e) { questions = []; }
+let editIdx = -1;
+
+function renderQuestions() {
+  const list = document.getElementById('questionsList');
+  const hint = document.getElementById('emptyQHint');
+  const cnt  = document.getElementById('qCount');
+  const sumQ = document.getElementById('sumQ');
+  cnt.textContent  = questions.length + ' câu hỏi';
+  sumQ.textContent = questions.length + ' câu';
+  hint.style.display = questions.length === 0 ? '' : 'none';
+  list.innerHTML = questions.map((q, i) => `
+    <div class="q-card">
+      <div class="fc-c gap8 mb8">
+        <div class="q-num">CÂU ${i+1}</div>
+        <div class="mla flex gap6">
+          <button type="button" class="btn btn-g btn-xs" onclick="editQuestion(${i})">✏️</button>
+          <button type="button" class="btn btn-d btn-xs" onclick="removeQuestion(${i})">✕</button>
+        </div>
+      </div>
+      <div class="q-text">${escHtml(q.text)}</div>
+      <div class="q-opts" style="gap:6px">
+        ${q.options.map((opt,j) => `
+        <div class="q-opt ${j===q.correct?'correct':''}" style="cursor:default">
+          <div class="opt-letter">${'ABCD'[j]}</div>
+          <span style="flex:1;font-size:12px">${escHtml(opt)}</span>
+          ${j===q.correct?'<span class="txs t-gr fw6">✓ Đáp Án</span>':''}
+        </div>`).join('')}
+      </div>
+      ${q.explanation?`<div style="margin-top:8px;padding:7px 10px;background:rgba(201,168,76,.06);border-left:3px solid var(--gold);font-size:12px;color:var(--slate)">💡 ${escHtml(q.explanation)}</div>`:''}
+    </div>`).join('');
+  document.getElementById('questionsJSON').value = JSON.stringify(questions);
+}
+
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function openAddQuestion() {
+  editIdx = -1;
+  document.getElementById('qModalTitle').textContent = 'Thêm Câu Hỏi';
+  document.getElementById('q_text').value = '';
+  ['q_opt0','q_opt1','q_opt2','q_opt3'].forEach((id,i) => { document.getElementById(id).value=''; });
+  document.getElementById('q_explain').value = '';
+  document.querySelectorAll('input[name="qcorrect"]')[0].checked = true;
+  showModal();
+}
+
+function editQuestion(idx) {
+  editIdx = idx;
+  const q = questions[idx];
+  document.getElementById('qModalTitle').textContent = 'Sửa Câu Hỏi ' + (idx+1);
+  document.getElementById('q_text').value = q.text;
+  ['q_opt0','q_opt1','q_opt2','q_opt3'].forEach((id,i) => { document.getElementById(id).value = q.options[i]||''; });
+  document.getElementById('q_explain').value = q.explanation||'';
+  document.querySelectorAll('input[name="qcorrect"]')[q.correct].checked = true;
+  showModal();
+}
+
+function removeQuestion(idx) {
+  if (!confirm('Xóa câu hỏi này?')) return;
+  questions.splice(idx, 1);
+  renderQuestions();
+}
+
+function saveQuestion() {
+  const text = document.getElementById('q_text').value.trim();
+  if (!text) { alert('Vui lòng nhập nội dung câu hỏi.'); return; }
+  const opts = ['q_opt0','q_opt1','q_opt2','q_opt3'].map(id => document.getElementById(id).value.trim());
+  if (opts.some(o => !o)) { alert('Vui lòng điền đủ 4 đáp án.'); return; }
+  const correct = parseInt(document.querySelector('input[name="qcorrect"]:checked')?.value || '0');
+  const explanation = document.getElementById('q_explain').value.trim();
+  const q = { text, options: opts, correct, explanation };
+  if (editIdx >= 0) { questions[editIdx] = q; } else { questions.push(q); }
+  closeQModal();
+  renderQuestions();
+}
+
+function showModal() { const m = document.getElementById('qModal'); m.style.display='flex'; setTimeout(()=>document.getElementById('q_text').focus(),100); }
+function closeQModal() { document.getElementById('qModal').style.display='none'; }
+document.getElementById('qModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeQModal(); });
+
+// Class chips
+function updateClassChip(input) {
+  const chip = input.closest('.class-chip');
+  chip.classList.toggle('on', input.checked);
+  updateClassInfo();
+}
+function updateClassInfo() {
+  const checked = document.querySelectorAll('input[name="targetClasses"]:checked');
+  const info = document.getElementById('classInfo');
+  const sumClass = document.getElementById('sumClass');
+  if (info) info.textContent = checked.length > 0 ? `✓ Đã chọn ${checked.length} lớp` : 'Chưa chọn lớp nào';
+  if (sumClass) sumClass.textContent = checked.length + ' lớp';
+}
+
+// Time limit live update
+document.querySelector('input[name="timeLimit"]')?.addEventListener('input', function() {
+  const el = document.getElementById('sumTime');
+  if (el) el.textContent = this.value + ' phút';
+});
+
+// Form submit validation
+document.getElementById('quizForm').addEventListener('submit', function(e) {
+  if (questions.length === 0) { e.preventDefault(); alert('Vui lòng thêm ít nhất 1 câu hỏi.'); return; }
+  document.getElementById('questionsJSON').value = JSON.stringify(questions);
+});
+
+// Init
+renderQuestions();
+updateClassInfo();
+</script>

@@ -1,0 +1,156 @@
+<% layout("../layout") %>
+<% locals.activePage = 'dashboard' %>
+<%
+function statusBadge(s){
+  const m={'Approved':'b-gr','Pending Review':'b-gd','Draft':'b-gy','Rejected':'b-rd'};
+  const l={'Approved':'Đã Duyệt','Pending Review':'Chờ Duyệt','Draft':'Nháp','Rejected':'Từ Chối'};
+  return `<span class="badge ${m[s]||'b-gy'}">${l[s]||s}</span>`;
+}
+function quizBadge(s){
+  const m={draft:'b-gy',published:'b-gr',closed:'b-rd'};
+  const l={draft:'Nháp',published:'Đang Mở',closed:'Đã Đóng'};
+  return `<span class="badge ${m[s]||'b-gy'}">${l[s]||s}</span>`;
+}
+%>
+
+<% if (user.role === 'admin') { %>
+<div class="sg">
+  <div class="sc gd"><div class="sv"><%= stats.totalExams||0 %></div><div class="sl">Tổng Đề Thi</div><div class="si">📋</div></div>
+  <div class="sc bl"><div class="sv"><%= stats.pubQuizzes||0 %></div><div class="sl">Kiểm Tra Đang Mở</div><div class="si">📝</div></div>
+  <div class="sc gr"><div class="sv"><%= stats.students||0 %></div><div class="sl">Học Sinh</div><div class="si">👤</div></div>
+  <div class="sc rd"><div class="sv"><%= stats.pending||0 %></div><div class="sl">Chờ Duyệt</div><div class="si">⏳</div></div>
+</div>
+<div class="g32">
+  <div class="card">
+    <div class="ch"><div class="ct">Đề Thi Gần Đây</div><a class="btn btn-o btn-sm" href="/exam">Xem Tất Cả</a></div>
+    <% if (!recentExams || recentExams.length === 0) { %>
+    <div class="empty"><div class="empty-ico">📭</div><div class="empty-txt">Chưa có đề thi</div></div>
+    <% } else { %>
+    <div class="tw"><table>
+      <thead><tr><th>Tiêu Đề</th><th>Môn</th><th>Trạng Thái</th><th>Giáo Viên</th></tr></thead>
+      <tbody>
+        <% recentExams.forEach(e => { %>
+        <tr>
+          <td><div class="fw6 ts"><%= e.Title %></div></td>
+          <td><span class="chip"><%= e.Subject %></span></td>
+          <td><%- statusBadge(e.Status) %></td>
+          <td class="ts t-sl"><%= e.TeacherName %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+    <% } %>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card">
+      <div class="ch"><div class="ct">Thao Tác Nhanh</div></div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <a class="btn btn-p" style="justify-content:center" href="/exam?status=Pending+Review">✅ Duyệt Đề Thi (<%= stats.pending||0 %>)</a>
+        <a class="btn btn-o" style="justify-content:center" href="/quiz">📝 Quản Lý Kiểm Tra</a>
+        <a class="btn btn-o" style="justify-content:center" href="/users">👥 Quản Lý Người Dùng</a>
+        <a class="btn btn-o" style="justify-content:center" href="/classes">🏫 Quản Lý Lớp Học</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct">Thống Kê Hệ Thống</div></div>
+      <% [['📋','Tổng đề thi',stats.totalExams||0],['✅','Đã duyệt',stats.approved||0],['👩‍🏫','Giáo viên',stats.teachers||0],['🏫','Lớp học',stats.classes||0]].forEach(function(item){ %>
+      <div class="fc-c gap12 mb10 ts"><span><%= item[0] %></span><span class="t-sl"><%= item[1] %></span><span class="fw6 mla"><%= item[2] %></span></div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<% } else if (user.role === 'teacher') { %>
+<div class="sg">
+  <div class="sc gd"><div class="sv"><%= stats.myExams||0 %></div><div class="sl">Đề Thi Của Tôi</div><div class="si">📋</div></div>
+  <div class="sc bl"><div class="sv"><%= stats.pubQuizzes||0 %></div><div class="sl">Bài KT Đang Mở</div><div class="si">📝</div></div>
+  <div class="sc gr"><div class="sv"><%= stats.totalSubs||0 %></div><div class="sl">Lượt Nộp Bài</div><div class="si">✅</div></div>
+  <div class="sc rd"><div class="sv"><%= stats.pending||0 %></div><div class="sl">Đề Chờ Duyệt</div><div class="si">⏳</div></div>
+</div>
+<div class="g32">
+  <div class="card">
+    <div class="ch"><div class="ct">Bài Kiểm Tra Gần Đây</div><a class="btn btn-o btn-sm" href="/quiz">Xem Tất Cả</a></div>
+    <% if (!recentQuizzes || recentQuizzes.length === 0) { %>
+    <div class="empty"><div class="empty-ico">📝</div><div class="empty-txt">Chưa có bài kiểm tra nào</div></div>
+    <% } else { %>
+    <div class="tw"><table>
+      <thead><tr><th>Tiêu Đề</th><th>Môn</th><th>Câu</th><th>Nộp</th><th>Trạng Thái</th></tr></thead>
+      <tbody>
+        <% recentQuizzes.forEach(q => { %>
+        <tr>
+          <td><a href="/quiz/<%= q.QuizID %>/results" class="fw6 ts" style="color:var(--gold-lt)"><%= q.Title %></a></td>
+          <td class="ts"><%= q.Subject %></td>
+          <td class="ts"><%= q.QCount %></td>
+          <td class="ts fw6"><%= q.SubCount %></td>
+          <td><%- quizBadge(q.Status) %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+    <% } %>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card">
+      <div class="ch"><div class="ct">Thao Tác Nhanh</div></div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <a class="btn btn-p" style="justify-content:center" href="/quiz/create">➕ Tạo Bài Kiểm Tra Mới</a>
+        <a class="btn btn-o" style="justify-content:center" href="/exam/upload">⬆️ Tải Lên Đề Thi</a>
+        <a class="btn btn-o" style="justify-content:center" href="/quiz">📊 Xem Kết Quả Học Sinh</a>
+      </div>
+    </div>
+    <% if (user.assignedClasses && user.assignedClasses.length > 0) { %>
+    <div class="card">
+      <div class="ch"><div class="ct">Lớp Phụ Trách</div></div>
+      <% user.assignedClasses.forEach(c => { %>
+      <div class="fc-c gap10 mb10">
+        <span style="font-size:20px">🏫</span>
+        <div style="flex:1"><div class="fw6 ts"><%= c.ClassName %></div><div class="txs t-sl"><%= c.Grade %> · <%= c.StudentCount %> học sinh</div></div>
+        <span class="badge b-bl">Phụ Trách</span>
+      </div>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<% } else { %>
+<!-- STUDENT -->
+<div class="sg">
+  <div class="sc gd"><div class="sv"><%= stats.availableQuizzes||0 %></div><div class="sl">Bài KT Có Thể Làm</div><div class="si">📝</div></div>
+  <div class="sc bl"><div class="sv"><%= stats.mySubmissions||0 %></div><div class="sl">Bài Đã Nộp</div><div class="si">✅</div></div>
+  <div class="sc gr"><div class="sv"><%= parseFloat(stats.avgScore10||0).toFixed(1) %>/10</div><div class="sl">Điểm Trung Bình</div><div class="si">⭐</div></div>
+  <div class="sc rd"><div class="sv"><%= user.className||'—' %></div><div class="sl">Lớp Của Tôi</div><div class="si">🏫</div></div>
+</div>
+<div class="g32">
+  <div class="card">
+    <div class="ch"><div class="ct">Lịch Sử Làm Bài</div><a class="btn btn-o btn-sm" href="/quiz">Làm Bài Mới</a></div>
+    <% if (!recentSubs || recentSubs.length === 0) { %>
+    <div class="empty"><div class="empty-ico">📝</div><div class="empty-txt">Chưa làm bài kiểm tra nào</div></div>
+    <% } else { %>
+    <div class="tw"><table>
+      <thead><tr><th>Bài Kiểm Tra</th><th>Môn</th><th>Điểm</th><th>Ngày Nộp</th></tr></thead>
+      <tbody>
+        <% recentSubs.forEach(s => {
+          const pct = s.TotalQ > 0 ? Math.round(s.Score/s.TotalQ*100) : 0;
+          const grColor = pct>=80?'#4caf80':pct>=50?'var(--gold-lt)':'#e57373';
+        %>
+        <tr>
+          <td><a href="/quiz/result/<%= s.SubmissionID %>" class="fw6 ts" style="color:var(--gold-lt)"><%= s.Title %></a></td>
+          <td class="ts"><%= s.Subject %></td>
+          <td><b style="color:<%= grColor %>"><%= s.Score %>/<%= s.TotalQ %></b> <span class="txs t-sl">(<%= pct %>%)</span></td>
+          <td class="txs t-sl"><%= new Date(s.SubmittedAt).toLocaleString('vi-VN') %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+    <% } %>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct">Thao Tác Nhanh</div></div>
+    <div style="display:flex;flex-direction:column;gap:9px">
+      <a class="btn btn-p" style="justify-content:center" href="/quiz">📝 Vào Làm Bài Kiểm Tra</a>
+      <a class="btn btn-o" style="justify-content:center" href="/exam">🔍 Tìm Đề Thi Luyện Tập</a>
+    </div>
+  </div>
+</div>
+<% } %>

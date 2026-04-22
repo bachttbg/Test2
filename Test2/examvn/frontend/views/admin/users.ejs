@@ -1,0 +1,32 @@
+<% layout("../../layout") %>
+<% locals.activePage = 'users' %>
+<div class="fc-c mb16">
+  <div class="sec-title" style="margin:0">Quản Lý Người Dùng</div>
+  <div class="mla flex gap8"><a class="btn btn-p btn-sm" href="/users/create">➕ Thêm Người Dùng</a></div>
+</div>
+<div class="card"><div class="tw"><table>
+  <thead><tr><th>Người Dùng</th><th>Vai Trò</th><th>Username</th><th>Thông Tin</th><th>Trạng Thái</th><th>Ngày Tạo</th><th>Thao Tác</th></tr></thead>
+  <tbody>
+    <% users.forEach(u => { %>
+    <tr>
+      <td><div class="fc-c gap10">
+        <div class="ua" style="width:30px;height:30px;font-size:12px"><%= u.Avatar||u.FullName[0] %></div>
+        <div><div class="fw6 ts"><%= u.FullName %></div><div class="txs t-sl"><%= u.Email||'' %></div></div>
+      </div></td>
+      <td><span class="badge <%= u.Role==='admin'?'b-rd':u.Role==='teacher'?'b-bl':'b-gr' %>"><%= u.Role==='admin'?'Quản Trị':u.Role==='teacher'?'Giáo Viên':'Học Sinh' %></span></td>
+      <td class="ts" style="font-family:var(--font-m)"><%= u.Username %></td>
+      <td class="ts t-sl"><%= u.Role==='teacher'?(u.Subject||''):u.Role==='student'?((u.ClassName||'')+(u.StudentCode?' · '+u.StudentCode:'')):'Hệ Thống' %></td>
+      <td><span class="dot <%= u.IsActive?'dot-gr':'dot-rd' %>"></span> <span class="txs"><%= u.IsActive?'Hoạt Động':'Khóa' %></span></td>
+      <td class="txs t-sl"><%= new Date(u.CreatedAt).toLocaleDateString('vi-VN') %></td>
+      <td><div class="flex gap6">
+        <form action="/users/<%= u.UserID %>/toggle" method="POST" style="display:inline">
+          <button class="btn btn-o btn-xs" type="submit"><%= u.IsActive?'🔒 Khóa':'🔓 Mở' %></button>
+        </form>
+        <form action="/users/<%= u.UserID %>/resetpw" method="POST" style="display:inline" onsubmit="return confirm('Đặt lại mật khẩu về Password@123?')">
+          <button class="btn btn-g btn-xs" type="submit">🔑 Reset PW</button>
+        </form>
+      </div></td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table></div></div>

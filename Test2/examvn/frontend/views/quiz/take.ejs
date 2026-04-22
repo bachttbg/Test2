@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title><%= quiz.Title %> - ExamVN</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/css/main.css"/>
+<style>
+body{margin:0;background:var(--navy);color:var(--cream)}
+.quiz-wrap{max-width:800px;margin:0 auto;padding:20px}
+.quiz-header{position:sticky;top:0;z-index:50;background:var(--navy-mid);border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:16px}
+.quiz-title{font-family:var(--font-d);font-size:16px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{font-family:var(--font-m);font-size:24px;font-weight:700;color:var(--gold-lt);background:var(--navy);border:2px solid var(--border);border-radius:6px;padding:6px 14px;flex-shrink:0;min-width:90px;text-align:center;transition:all .3s}
+.timer.warn{color:#e57373;border-color:rgba(229,115,115,.4);animation:pulse 1s infinite}
+.nav-dots{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}
+.nav-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:var(--navy);cursor:pointer;font-size:11px;font-weight:700;color:var(--slate);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.nav-dot.answered{background:var(--green);border-color:#4caf80;color:#fff}
+.nav-dot.current{border-color:var(--gold);color:var(--gold-lt)}
+.submit-bar{position:sticky;bottom:16px;background:var(--navy-mid);border:1px solid var(--border);border-radius:8px;padding:12px 18px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+</style>
+</head>
+<body>
+<div class="quiz-wrap">
+  <!-- Header with timer -->
+  <div class="quiz-header">
+    <div class="quiz-title">📝 <%= quiz.Title %></div>
+    <div class="ts t-sl" id="progress">0/<%= questions.length %> câu</div>
+    <div class="timer" id="timer">--:--</div>
+  </div>
+
+  <!-- Nav dots -->
+  <div class="nav-dots" id="navDots">
+    <% questions.forEach((q,i) => { %>
+    <div class="nav-dot" id="dot-<%= i %>" onclick="scrollToQ(<%= i %>)" title="Câu <%= i+1 %>"><%= i+1 %></div>
+    <% }) %>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="progress-bar" style="margin-bottom:20px;height:8px">
+    <div class="progress-fill" id="progressBar" style="width:0%"></div>
+  </div>
+
+  <!-- Questions -->
+  <% questions.forEach((q, i) => { %>
+  <div class="q-card" id="qcard-<%= i %>">
+    <div class="q-num">CÂU <%= i+1 %> / <%= questions.length %></div>
+    <div class="q-text"><%= q.QuestionText %></div>
+    <div class="q-opts">
+      <% [q.OptionA, q.OptionB, q.OptionC, q.OptionD].forEach((opt, j) => { %>
+      <div class="q-opt" id="opt-<%= i %>-<%= j %>" onclick="selectAnswer(<%= i %>, <%= j %>, <%= q.QuestionID %>)">
+        <div class="opt-letter"><%= ['A','B','C','D'][j] %></div>
+        <span style="flex:1"><%= opt %></span>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+  <% }) %>
+
+  <!-- Submit bar -->
+  <div class="submit-bar">
+    <div style="flex:1">
+      <div class="ts fw6" id="submitStatus">Đã trả lời: 0/<%= questions.length %> câu</div>
+      <div class="txs t-sl">Mỗi bài chỉ được nộp 1 lần</div>
+    </div>
+    <a class="btn btn-g btn-sm" href="/quiz" onclick="return confirm('Thoát? Bài chưa nộp sẽ mất.')">← Thoát</a>
+    <button class="btn btn-p" id="submitBtn" onclick="submitQuiz(false)">📤 Nộp Bài</button>
+  </div>
+</div>
+
+<script>
+const QUIZ_ID   = <%= quiz.QuizID %>;
+const TIME_LIMIT = <%= quiz.TimeLimit %> * 60;
+const QUESTIONS = <%- JSON.stringify(questions.map(q => q.QuestionID)) %>;
+const answers   = {};  // { questionID: selectedOption }
+let timeLeft    = TIME_LIMIT;
+let timerIntvl  = null;
+let submitted   = false;
+
+// --- TIMER ---
+function startTimer() {
+  timerIntvl = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft/60), s = timeLeft%60;
+    const el = document.getElementById('timer');
+    el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (timeLeft <= 60) el.classList.add('warn'); else el.classList.remove('warn');
+    if (timeLeft <= 0) { clearInterval(timerIntvl); submitQuiz(true); }
+  }, 1000);
+}
+startTimer();
+
+// --- SELECT ANSWER ---
+function selectAnswer(qIdx, optIdx, questionID) {
+  if (submitted) return;
+  answers[questionID] = optIdx;
+  // Update UI
+  for (let j = 0; j < 4; j++) {
+    const el = document.getElementById(`opt-${qIdx}-${j}`);
+    el.classList.toggle('sel', j === optIdx);
+  }
+  // Update dot
+  const dot = document.getElementById(`dot-${qIdx}`);
+  dot.classList.add('answered');
+  // Update progress
+  const cnt = Object.keys(answers).length;
+  const total = QUESTIONS.length;
+  document.getElementById('progress').textContent = `${cnt}/${total} câu`;
+  document.getElementById('progressBar').style.width = Math.round(cnt/total*100)+'%';
+  document.getElementById('submitStatus').textContent = `Đã trả lời: ${cnt}/${total} câu`;
+  // Warn if unanswered
+  document.getElementById('submitBtn').classList.toggle('btn-p', cnt > 0);
+}
+
+function scrollToQ(idx) {
+  document.getElementById(`qcard-${idx}`)?.scrollIntoView({ behavior:'smooth', block:'center' });
+  document.querySelectorAll('.nav-dot').forEach(d => d.classList.remove('current'));
+  document.getElementById(`dot-${idx}`)?.classList.add('current');
+}
+
+// --- SUBMIT ---
+async function submitQuiz(auto = false) {
+  if (submitted) return;
+  if (!auto) {
+    const unanswered = QUESTIONS.length - Object.keys(answers).length;
+    if (unanswered > 0 && !confirm(`Còn ${unanswered} câu chưa trả lời. Vẫn muốn nộp bài?`)) return;
+  }
+  clearInterval(timerIntvl);
+  submitted = true;
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('submitBtn').textContent = '⏳ Đang nộp…';
+
+  try {
+    const res = await fetch(`/quiz/${QUIZ_ID}/submit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers, autoSubmit: auto }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      window.location.href = `/quiz/result/${data.submissionID}`;
+    } else {
+      alert('Lỗi nộp bài: ' + data.msg);
+      submitted = false;
+      document.getElementById('submitBtn').disabled = false;
+      document.getElementById('submitBtn').textContent = '📤 Nộp Bài';
+    }
+  } catch(err) {
+    alert('Lỗi kết nối. Vui lòng thử lại.');
+    submitted = false;
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').textContent = '📤 Nộp Bài';
+  }
+}
+
+// Prevent accidental close
+window.addEventListener('beforeunload', e => { if (!submitted) { e.preventDefault(); e.returnValue=''; } });
+</script>
+</body>
+</html>
