@@ -4,6 +4,10 @@
   "description": "Hệ Thống Quản Lý Đề Thi & Kiểm Tra THPT Quốc Gia",
   "main": "backend/server.js",
   "scripts": {
+    "build": "babel src -d lib",
+    "test": "jest"
+  },
+  "scripts": {
     "start":     "node backend/server.js",
     "dev":       "nodemon backend/server.js",
     "db:seed":   "node backend/utils/seed.js",
